@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shift Board — Retail Ops Training</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap');
+
+  :root{
+    --navy:#152238;
+    --navy-2:#1E2F4D;
+    --navy-3:#28406A;
+    --paper:#EFEAE0;
+    --paper-dim:#D8D2C3;
+    --ink:#20201C;
+    --yellow:#F2C230;
+    --yellow-dim:#8C7420;
+    --green:#4C9A75;
+    --green-dim:#1F5C42;
+    --red:#C1443C;
+    --red-dim:#7A2A25;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--navy);color:var(--paper);font-family:'IBM Plex Sans',sans-serif;}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 20px 60px;}
+
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase;}
+  h1,h2,h3{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0;}
+  h1{font-size:30px;font-weight:700;color:var(--paper);}
+  h2{font-size:18px;font-weight:600;color:var(--paper);}
+  h3{font-size:14px;font-weight:600;}
+
+  /* HEADER / SHIFT BOARD */
+  .board{border:1px solid var(--navy-3);background:var(--navy-2);border-radius:6px;padding:20px 22px;margin-bottom:22px;}
+  .board-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+  .datebox{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--paper-dim);}
+  .streak-num{font-family:'Oswald',sans-serif;font-size:42px;font-weight:700;color:var(--yellow);line-height:1;}
+  .streak-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--paper-dim);text-transform:uppercase;}
+
+  .punchrow{display:flex;gap:6px;margin-top:16px;}
+  .punch{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy-3);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .punch.done{background:var(--yellow);border-color:var(--yellow);}
+  .punch.done::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--navy);}
+  .punch-wrap{display:flex;flex-direction:column;gap:6px;}
+  .punch-caption{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--paper-dim);letter-spacing:.05em;}
+
+  /* NAV */
+  .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .tab{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:9px 14px;border:1px solid var(--navy-3);border-radius:4px;background:transparent;color:var(--paper-dim);cursor:pointer;transition:.15s;}
+  .tab:hover{border-color:var(--yellow-dim);}
+  .tab.active{background:var(--yellow);color:var(--navy);border-color:var(--yellow);font-weight:700;}
+
+  /* SHELF TAG CARD */
+  .tag{position:relative;background:var(--paper);color:var(--ink);border-radius:4px;padding:22px 24px 24px;margin-bottom:16px;}
+  .tag::before{content:'';position:absolute;top:-9px;left:24px;width:16px;height:16px;background:var(--navy);border-radius:50%;border:3px solid var(--navy-2);}
+  .tag-code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red-dim);letter-spacing:.08em;font-weight:500;}
+  .tag h2{color:var(--ink);margin-top:4px;}
+  .tag-perf{position:absolute;right:14px;top:14px;bottom:14px;width:1px;background-image:linear-gradient(var(--paper-dim) 50%, transparent 0%);background-size:1px 8px;}
+
+  .lesson{font-size:14px;line-height:1.6;color:#3a3a34;margin-top:12px;padding-top:12px;border-top:1px dashed var(--paper-dim);}
+  .lesson strong{color:var(--ink);}
+
+  /* CATEGORY GRID */
+  .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;}
+  .catcard{background:var(--navy-2);border:1px solid var(--navy-3);border-radius:6px;padding:16px;cursor:pointer;transition:.15s;}
+  .catcard:hover{border-color:var(--yellow-dim);}
+  .catcard .code{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--yellow);letter-spacing:.08em;}
+  .catcard h3{margin-top:6px;color:var(--paper);}
+  .catcard .meta{font-size:12px;color:var(--paper-dim);margin-top:8px;}
+  .barlabel{display:inline-block;margin-top:10px;height:5px;width:100%;background:var(--navy-3);border-radius:3px;overflow:hidden;}
+  .barfill{height:100%;background:var(--green);}
+
+  /* QUIZ */
+  .qbox{background:var(--paper);color:var(--ink);border-radius:6px;padding:20px 22px;margin-bottom:14px;}
+  .qmeta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red-dim);letter-spacing:.05em;margin-bottom:8px;}
+  .qtext{font-size:16px;font-weight:500;margin-bottom:14px;}
+  .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--paper-dim);border-radius:4px;padding:11px 14px;margin-bottom:8px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;color:var(--ink);cursor:pointer;transition:.12s;}
+  .opt:hover{border-color:var(--navy-3);}
+  .opt.correct{background:#E4F1EA;border-color:var(--green);}
+  .opt.wrong{background:#F6E4E2;border-color:var(--red);}
+  .opt:disabled{cursor:default;}
+  .explain{margin-top:10px;padding:12px 14px;background:#E7E2D3;border-left:3px solid var(--yellow-dim);font-size:13px;line-height:1.55;border-radius:0 4px 4px 0;}
+  .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;}
+
+  button.primary{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.05em;text-transform:uppercase;background:var(--yellow);color:var(--navy);border:none;border-radius:4px;padding:11px 18px;font-weight:700;cursor:pointer;}
+  button.primary:disabled{opacity:.4;cursor:not-allowed;}
+  button.ghost{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;background:transparent;color:var(--paper-dim);border:1px solid var(--navy-3);border-radius:4px;padding:10px 14px;cursor:pointer;}
+
+  .scoreline{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--paper-dim);}
+  .err{color:var(--red);font-size:13px;margin-top:6px;}
+
+  .result{text-align:center;padding:30px 20px;background:var(--navy-2);border:1px solid var(--navy-3);border-radius:6px;}
+  .result .big{font-family:'Oswald',sans-serif;font-size:44px;color:var(--yellow);font-weight:700;}
+
+  .backlink{background:none;border:none;color:var(--paper-dim);font-family:'IBM Plex Mono',monospace;font-size:12px;cursor:pointer;padding:0;margin-bottom:14px;text-decoration:underline;}
+
+  .prepitem{background:var(--navy-2);border:1px solid var(--navy-3);border-radius:6px;padding:16px 18px;margin-bottom:10px;}
+  .prepitem .qn{font-weight:600;color:var(--paper);font-size:14.5px;}
+  .prepitem .fw{font-size:12px;color:var(--yellow);font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;margin-top:8px;text-transform:uppercase;}
+  .prepitem .tip{font-size:13.5px;color:var(--paper-dim);line-height:1.55;margin-top:4px;}
+
+  @media(max-width:520px){
+    .board-top{flex-direction:column;}
+    h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- DATA ---------- */
+
+const CATEGORIES = [
+  {
+    id:'inv', code:'OPS-01', name:'Inventory & Stock Control',
+    lesson:"Stockouts and overstock both erase margin. <strong>Safety stock</strong> covers demand variability during lead time. <strong>FIFO</strong> (first in, first out) keeps perishable and dated stock moving in the right order. When your on-shelf availability drops, check the back room and bin location before assuming a supplier issue — most gaps are a putaway problem, not a buying problem.",
+    questions:[
+      {q:"A product is in the system as 'in stock' but isn't on the shelf. What's the first thing to check?", options:["Reorder more from the supplier","Whether it's sitting in the backroom or a wrong bin location","Delete the SKU","Discount the item"], correct:1, explain:"Most phantom stockouts are a location or putaway error, not a true supply gap. Checking backroom and bin locations first avoids unnecessary reordering."},
+      {q:"What does 'FIFO' stand for in stock rotation?", options:["Fastest in, fastest out","First in, first out","Final inventory, final order","Full inventory, forecast order"], correct:1, explain:"FIFO means the oldest stock is sold or used first, which matters most for perishable or date-sensitive goods."},
+      {q:"Safety stock exists mainly to protect against:", options:["Theft","Demand variability during supplier lead time","Store closures","Price increases"], correct:1, explain:"Safety stock is a buffer that covers the gap between placing an order and receiving it, absorbing spikes in demand or delays in delivery."},
+      {q:"A cycle count shows a small negative variance on a high-theft category. What's the best next step?", options:["Ignore it, it's within tolerance","Log it and check if it fits a shrinkage pattern over time","Immediately accuse a specific employee","Stop selling the item"], correct:1, explain:"Single counts rarely tell the full story. Tracking variance over time reveals whether it's noise, a process error, or a real shrinkage trend worth investigating."},
+      {q:"Which metric best tells you if customers can actually find what they came to buy?", options:["Gross margin","On-shelf availability (OSA)","Employee turnover","Foot traffic"], correct:1, explain:"On-shelf availability measures the percentage of time a SKU is actually available for purchase on the shelf, which is the real customer-facing measure of stock health."}
+    ]
+  },
+  {
+    id:'lab', code:'OPS-02', name:'Labor & Scheduling',
+    lesson:"Good scheduling matches labor hours to demand curves, not habit. Track <strong>sales per labor hour (SPLH)</strong> to see if you're over- or under-staffed relative to traffic. Publish schedules early, protect close-to-open turnarounds, and always have a plan for last-minute call-outs so one absence doesn't cascade into a bad customer experience.", 
+    questions:[
+      {q:"What does 'sales per labor hour' (SPLH) help a manager evaluate?", options:["Employee likability","Whether staffing levels match sales volume","Marketing spend","Supplier reliability"], correct:1, explain:"SPLH divides sales by hours worked, showing whether you're overstaffed (low SPLH pressure) or understaffed (service suffers) relative to demand."},
+      {q:"An employee closes at 11pm and is scheduled to open at 6am the next day. This is an example of:", options:["A clopening, which risks fatigue and should generally be avoided","Ideal scheduling efficiency","A compliance requirement in most regions","A performance improvement plan"], correct:0, explain:"'Clopening' shifts compress rest time and increase fatigue-related errors and turnover risk. Many scheduling policies now explicitly limit them."},
+      {q:"Two people call out sick on a Saturday morning. What's the best immediate move?", options:["Close a register and hope for the best with no communication","Check your on-call/availability list and reallocate tasks to protect the customer-facing floor first", "Cancel all breaks for the day without explanation","Wait until the shift ends to plan for tomorrow"], correct:1, explain:"A prepared on-call list lets you fill gaps fast. Reprioritizing which tasks matter most (front of house over backroom, for instance) limits customer impact while you solve the gap."},
+      {q:"Why publish schedules further in advance rather than last minute?", options:["It's required by law everywhere","It reduces no-shows and gives staff time to arrange coverage or personal plans","It saves on payroll costs directly","It has no measurable effect"], correct:1, explain:"Predictability improves attendance and morale. Many jurisdictions also have 'fair workweek' or predictive scheduling laws requiring advance notice."},
+      {q:"Labor as a percentage of sales is trending up while sales are flat. What should you look at first?", options:["Whether shift overlap or task duplication is inflating hours relative to demand","Whether the store needs a new logo","Increasing prices immediately","Firing the newest hire"], correct:0, explain:"A rising labor percentage against flat sales usually points to a scheduling inefficiency, like too much overlap or hours not aligned to peak traffic, before it points to a people problem."}
+    ]
+  },
+  {
+    id:'lp', code:'OPS-03', name:'Loss Prevention',
+    lesson:"Shrinkage comes from three sources: external theft, internal theft, and administrative/process error. Most stores are surprised how much falls into the third bucket — mis-scans, damaged-goods write-offs done wrong, and receiving errors. A good loss prevention program starts with tightening process before it starts with suspicion.",
+    questions:[
+      {q:"Shrinkage is best defined as:", options:["The difference between recorded inventory and actual physical inventory","Any drop in sales","Employee turnover","A synonym for theft only"], correct:0, explain:"Shrinkage covers the gap between what the books say you should have and what's physically on hand — theft is only one possible cause among several."},
+      {q:"Which of these is a common source of 'administrative' shrinkage?", options:["A customer shoplifting a shirt","A receiving clerk mis-keying a delivery quantity","A robbery","Employee time theft"], correct:1, explain:"Administrative shrinkage covers paperwork and process errors, like receiving miscounts, pricing errors, or damaged-goods write-offs done incorrectly."},
+      {q:"A high-value display near the exit has unusually high shrink. Before assuming external theft, you should:", options:["Move it without checking anything","Review sightlines, tagging, and whether staff are trained to engage customers in that zone","Remove the product from sale entirely","Blame the closing shift"], correct:1, explain:"High-shrink zones are often a layout or process gap (poor visibility, missing tags, no staff presence) rather than purely a theft problem, and fixing the root cause is more durable than assumptions."},
+      {q:"What's a reasonable first response to a suspected internal theft situation?", options:["Publicly confront the employee on the floor","Follow your company's documented investigation process and involve HR/LP appropriately","Fire the employee immediately without documentation","Ignore it to avoid conflict"], correct:1, explain:"Internal theft allegations carry legal and HR risk. A documented, policy-based process protects the business, the employee's rights, and the integrity of any findings."},
+      {q:"Why do routine cycle counts help loss prevention even without a specific theft concern?", options:["They have no real value","They surface small variances early, before they compound into a large unexplained loss", "They replace the need for security cameras","They only matter at year-end inventory"], correct:1, explain:"Frequent smaller counts catch discrepancies while they're still traceable to a cause, rather than discovering a large unexplained variance once a year."}
+    ]
+  },
+  {
+    id:'cs', code:'OPS-04', name:'Customer Service Recovery',
+    lesson:"Service recovery isn't about being right, it's about closing the emotional loop for the customer. The reliable pattern is: acknowledge the issue, apologize for the impact (not necessarily fault), act to fix it, and follow up. Customers whose complaints are resolved well often become more loyal than customers who never had a problem at all.",
+    questions:[
+      {q:"A customer is upset about a long return line. What's the best first move?", options:["Explain store policy in detail before addressing their frustration","Acknowledge the wait and their frustration before working the process","Tell them to come back later","Ignore the tone and just process the return silently"], correct:1, explain:"Acknowledging the emotion first defuses tension and signals the customer is heard, which makes the rest of the interaction go smoother."},
+      {q:"The 'service recovery paradox' refers to:", options:["Customers being angrier after a resolved complaint","A well-handled complaint sometimes leaving a customer more loyal than if nothing had gone wrong","A policy that prevents any recovery","A type of refund fraud"], correct:1, explain:"When a problem is resolved with genuine care and speed, some customers end up more attached to the brand than they were before the issue, because it proved the company will make things right."},
+      {q:"A customer's complaint is technically against store policy, but they're clearly upset. What should guide your decision?", options:["Policy always wins, no exceptions ever","Whether a reasonable exception preserves the relationship without setting a costly precedent","Whichever option is fastest for you personally","Escalate to corporate every time"], correct:1, explain:"Good managers weigh the cost of an exception against the value of the relationship and whether it would create an unsustainable precedent, rather than applying policy rigidly or ignoring it entirely."},
+      {q:"What's the value of following up after resolving a customer complaint?", options:["It's unnecessary once the immediate issue is fixed","It confirms the fix actually worked and reinforces trust","It's only useful for online businesses","It increases the chance of a second complaint"], correct:1, explain:"A follow-up closes the loop, confirms the fix held, and shows the customer their experience mattered beyond the transaction."},
+      {q:"An employee is being verbally treated poorly by a customer. As the manager, your first priority is:", options:["Side with the customer regardless to avoid conflict","Step in, support your employee, and de-escalate the situation professionally","Let the employee handle it alone no matter what","Ban the customer immediately without assessment"], correct:1, explain:"Protecting staff from abuse while still handling the underlying issue professionally maintains both morale and service quality — the two aren't in conflict."}
+    ]
+  },
+  {
+    id:'kpi', code:'OPS-05', name:'Metrics & KPIs',
+    lesson:"You can't manage what you don't measure — but tracking too many metrics dilutes focus. Core retail ops KPIs: conversion rate, average transaction value (ATV), sales per square foot, shrinkage rate, and labor percentage. Pick the two or three that map directly to this month's priority and coach the team against those.",
+    questions:[
+      {q:"Conversion rate in retail measures:", options:["Percentage of visitors who make a purchase","Percentage of returns processed","Employee retention rate","Percentage of stock sold at full price"], correct:0, explain:"Conversion rate is purchasers divided by total visitors/traffic, showing how well the store turns foot traffic into sales."},
+      {q:"Average transaction value (ATV) going up while conversion rate stays flat most likely reflects:", options:["Fewer customers are visiting","Customers are buying more per visit, e.g. through upsell or bundling","A pricing error","A decline in service quality"], correct:1, explain:"If the same share of visitors are converting but they're spending more per basket, that points to successful upsell, cross-sell, or bundling rather than a traffic change."},
+      {q:"Sales per square foot is most useful for:", options:["Comparing space productivity across stores or departments of different sizes","Measuring employee satisfaction","Tracking shrinkage","Setting delivery schedules"], correct:0, explain:"It normalizes sales performance by physical footprint, letting you fairly compare a small format store to a larger one, or one department to another."},
+      {q:"If you had to pick just two KPIs to coach a struggling department this month, the best approach is to:", options:["Track every available metric equally","Choose the ones most directly tied to this month's root problem, and coach specifically against those","Only track sales, ignore everything else","Rotate a different metric every week"], correct:1, explain:"Focus beats breadth. Diagnosing the actual root cause and picking the KPIs that map to it keeps coaching concrete instead of overwhelming."},
+      {q:"Labor percentage of sales is calculated as:", options:["Total labor cost divided by total sales","Number of employees divided by store size","Hours worked divided by hours scheduled","Sales divided by number of employees"], correct:0, explain:"Labor % = labor cost ÷ sales. It's a core efficiency metric showing how much of every sales dollar goes to staffing."}
+    ]
+  },
+  {
+    id:'pnl', code:'OPS-07', name:'Reading a P&L',
+    lesson:"A store-level P&L tells you where money actually goes. <strong>Revenue</strong> minus <strong>COGS</strong> (what you paid for the goods you sold) gives <strong>gross margin</strong> — your cushion before running the store. Subtract <strong>opex</strong> (labor, rent, utilities, supplies) and you get <strong>EBITDA</strong>, a rough read on operating performance before financing, taxes, and depreciation. A manager who can read these lines can see whether a problem is a sales problem, a cost problem, or a margin problem — and those need very different fixes.",
+    questions:[
+      {q:"COGS stands for:", options:["Cost of goods sold","Cost of general services","Customer order growth score","Cost of gross sales"], correct:0, explain:"COGS is the direct cost of the inventory you sold — what you paid your suppliers for those units, before any operating costs."},
+      {q:"Gross margin is calculated as:", options:["Revenue minus opex","Revenue minus COGS","EBITDA minus taxes","Revenue divided by labor cost"], correct:1, explain:"Gross margin = revenue − COGS. It shows how much cushion is left from sales before you pay for labor, rent, and other operating costs."},
+      {q:"Which of these belongs in opex (operating expenses), not COGS?", options:["The wholesale cost of the shirts you sold","Store labor and rent","The manufacturer's price for units purchased","Freight paid to bring inventory to the warehouse"], correct:1, explain:"Opex covers the costs of running the store day to day — labor, rent, utilities, supplies — separate from the direct cost of the goods themselves."},
+      {q:"EBITDA stands for:", options:["Earnings before interest, taxes, depreciation, and amortization","Estimated business income minus total assets","Earnings before inventory, tax, and delivery adjustments","Extra business income, total during audit"], correct:0, explain:"EBITDA strips out financing costs (interest), taxes, and non-cash charges (depreciation, amortization) to show core operating performance."},
+      {q:"Revenue is flat, gross margin % is flat, but EBITDA has dropped sharply. Where's the problem most likely coming from?", options:["Pricing is too low","Supplier costs increased","Opex has risen, e.g. labor or overhead creeping up relative to sales","The store had a great month"], correct:2, explain:"If revenue and gross margin percentage are unchanged but EBITDA fell, the gap sits below the gross margin line — meaning operating costs like labor, rent, or overhead have grown relative to sales."}
+    ]
+  },
+  {
+    id:'vm', code:'OPS-06', name:'Merchandising & Standards',
+    lesson:"Planograms exist so the customer's browsing experience is consistent and so high-margin or promotional items get the visibility they've earned. Standards audits (cleanliness, signage, restocking) aren't busywork — stores that hold visual standards consistently also tend to convert better, because a well-presented store signals trustworthiness before a word is spoken.",
+    questions:[
+      {q:"A planogram is best described as:", options:["A staffing schedule","A diagram showing exactly how and where products should be placed on shelves","A financial forecast","A customer loyalty program"], correct:1, explain:"Planograms standardize product placement to maximize sales, ensure consistent customer experience, and often reflect supplier or category-level agreements on shelf space."},
+      {q:"Why place high-margin or promotional items at eye level ('eye level is buy level')?", options:["It's the easiest shelf to restock","It's the zone customers naturally scan first, increasing visibility and pick rate","It's required by law","It reduces shrinkage automatically"], correct:1, explain:"Eye-level placement captures the most natural visual attention, making it prime real estate for items the business most wants to move."},
+      {q:"A store consistently fails cleanliness and restocking standards audits. What's the most useful next step for the manager?", options:["Ignore it since sales are still okay","Identify whether it's a staffing, training, or accountability gap and address the specific cause","Only address it right before a scheduled corporate visit","Reduce standards permanently to match current performance"], correct:1, explain:"Chronic standards failures usually trace to a specific root cause (not enough recovery time built into shifts, unclear ownership, or insufficient training) that's more durable to fix than a one-time cleanup."},
+      {q:"Why do visual standards (clean floors, tidy shelves, clear signage) correlate with conversion rate?", options:["They have no real connection","A well-presented store signals trust and quality before a customer speaks to anyone","They only matter to corporate auditors","They primarily affect employee mood, not customer behavior"], correct:1, explain:"Presentation is a silent trust signal. Customers subconsciously judge quality and reliability based on how a space looks and feels, which influences buying confidence."},
+      {q:"When a new promotional planogram arrives, what's the priority sequencing?", options:["Whenever convenient, no rush","Execute it within the vendor/corporate window to capture the promotional sales lift while it's live","Wait until the promotion is half over","Skip it if the old layout was working fine"], correct:1, explain:"Promotions have a defined sales window. Late execution means missing part of the lift the promotion was designed to capture."}
+    ]
+  }
+];
+
+const PREP_LESSON = "Most operational manager interviews probe the same territory: how you handle people problems, how you make trade-off decisions under pressure, and whether you think in numbers. Structure behavioral answers with <strong>STAR</strong> — Situation, Task, Action, Result. Keep the Result specific: a number or outcome, not just 'it went well.'";
+
+const PREP_QUIZ = [
+  {q:"What does the STAR interview answer framework stand for?", options:["Situation, Task, Action, Result","Story, Timing, Analysis, Response","Skills, Training, Ability, Review","Situation, Target, Approach, Reflection"], correct:0, explain:"STAR structures a behavioral answer: the Situation sets context, the Task defines your responsibility, the Action is what you specifically did, and the Result is the measurable outcome."},
+  {q:"An interviewer asks 'tell me about a time you had a conflict with a team member.' The weakest way to answer is to:", options:["Describe the situation neutrally and focus on how it was resolved","Blame the other person and describe no self-reflection","Explain what you learned and changed afterward","Give a specific, real example"], correct:1, explain:"Interviewers are listening for accountability and self-awareness. Pure blame, with no reflection on your own role or growth, is a common red flag."},
+  {q:"When asked 'why do you want to be an operations manager here,' the strongest answers usually:", options:["Focus only on salary and benefits","Connect your specific experience to something concrete about this company or role","Avoid giving specifics to stay flexible","List generic leadership traits with no connection to the role"], correct:1, explain:"Specific, researched answers show genuine interest and give the interviewer confidence you understand what the role actually requires."},
+  {q:"In the Result step of a STAR answer, what makes it strong?", options:["A vague statement like 'it worked out well'","A specific, ideally quantified outcome, like a percentage or number","A long explanation of what could have gone better","No outcome at all, just the actions taken"], correct:1, explain:"Concrete numbers (e.g. 'reduced shrink by 12%' or 'cut overtime hours by a third') make results credible and memorable, versus vague claims of success."},
+  {q:"If you don't have direct management experience but you're interviewing for a manager role, the best strategy is to:", options:["Pretend you have experience you don't", "Highlight informal leadership, ownership, and decision-making moments from any role","Avoid the topic entirely","Apologize repeatedly for the gap"], correct:1, explain:"Interviewers often accept adjacent experience — training new hires, running a shift, owning a project — as long as you can speak concretely to the judgment and responsibility involved."}
+];
+
+const PREP_BANK = [
+  {q:"Tell me about a time you had to manage a scheduling conflict or last-minute staffing gap.", fw:"STAR + numbers", tip:"Name the specific gap, what you did in the moment, and what you changed afterward to reduce the chance it recurs."},
+  {q:"Describe a time you disagreed with a decision from your manager or corporate.", fw:"STAR + judgment", tip:"Show you raised the concern professionally, then explain how you executed once a decision was made — this signals both backbone and reliability."},
+  {q:"How do you handle an underperforming employee?", fw:"Process + empathy", tip:"Reference a clear process: direct feedback, a documented improvement plan, follow-up, and a real example if you have one."},
+  {q:"Walk me through how you'd reduce shrinkage in a store with a high loss rate.", fw:"Diagnostic thinking", tip:"Start with diagnosing the source (external, internal, administrative) before jumping to solutions — this shows structured thinking."},
+  {q:"Tell me about a time you had to deliver bad news to your team.", fw:"STAR", tip:"Focus on how you communicated clearly and with respect, and how the team responded afterward."},
+  {q:"How would you improve a store's customer service scores?", fw:"Metrics + coaching", tip:"Tie the answer to a specific behavior change you'd coach, and how you'd measure whether it worked."},
+  {q:"Describe your approach to training a new hire.", fw:"Process", tip:"Mention structure: a first-week plan, checkpoints, and how you adjust pace based on how they're learning."},
+  {q:"Tell me about a time you had to make a decision with incomplete information.", fw:"STAR", tip:"Explain your reasoning process under uncertainty, not just the final call — that's what shows judgment."},
+  {q:"How do you prioritize when everything feels urgent during a busy shift?", fw:"Prioritization logic", tip:"Give a concrete framework, like customer-facing impact first, then safety, then backroom tasks."},
+  {q:"Tell me about a goal you missed and what you learned.", fw:"Honesty + growth", tip:"Own the miss specifically, then show the concrete change you made afterward — avoid vague 'I learned to work harder.'"},
+  {q:"How would you handle two team members who don't get along?", fw:"Conflict resolution", tip:"Talk about hearing both sides separately first, then focusing the conversation on work impact rather than personalities."},
+  {q:"What metrics would you look at in your first week managing a new store?", fw:"Business fluency", tip:"Name 3-4 concrete KPIs (conversion, labor %, shrink, OSA) and explain what each would tell you."}
+];
+
+/* ---------- STATE / PERSISTENCE ---------- */
+
+let state = { streakDates:[], history:{}, view:'today' };
+let liveQuiz = null;
+
+function todayKey(d=new Date()){ return d.toISOString().slice(0,10); }
+function dayIndex(){ const start = new Date(2026,0,1); const now = new Date(); return Math.floor((now-start)/86400000); }
+
+async function loadState(){
+  try{
+    const r = await window.storage.get('shiftboard:state');
+    if(r && r.value) state = JSON.parse(r.value);
+  }catch(e){}
+  render();
+}
+async function saveState(){
+  try{ await window.storage.set('shiftboard:state', JSON.stringify(state)); }catch(e){}
+}
+
+function markCompletedToday(catId, score, total){
+  const key = todayKey();
+  if(!state.streakDates.includes(key)) state.streakDates.push(key);
+  state.history[key] = { catId, score, total };
+  saveState();
+}
+
+function currentStreak(){
+  let streak = 0;
+  let d = new Date();
+  while(true){
+    const k = todayKey(d);
+    if(state.streakDates.includes(k)){ streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+function last14(){
+  const arr = [];
+  for(let i=13;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    arr.push({ key: todayKey(d), done: state.streakDates.includes(todayKey(d)) });
+  }
+  return arr;
+}
+
+/* ---------- RENDER ---------- */
+
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = '';
+  app.appendChild(renderBoard());
+
+  const tabs = el(`<div class="tabs">
+    <button class="tab ${state.view==='today'?'active':''}" data-v="today">Today's Shift</button>
+    <button class="tab ${state.view==='topics'?'active':''}" data-v="topics">Practice by Topic</button>
+    <button class="tab ${state.view==='interview'?'active':''}" data-v="interview">Interview Prep</button>
+  </div>`);
+  tabs.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ state.view=b.dataset.v; liveQuiz=null; render(); }));
+  app.appendChild(tabs);
+
+  if(liveQuiz){ app.appendChild(renderQuizRunner()); return; }
+
+  if(state.view==='today') app.appendChild(renderToday());
+  else if(state.view==='topics') app.appendChild(renderTopics());
+  else app.appendChild(renderInterview());
+}
+
+function renderBoard(){
+  const streak = currentStreak();
+  const board = el(`<div class="board">
+    <div class="board-top">
+      <div>
+        <div class="eyebrow">Shift Board</div>
+        <h1>Retail Ops Training</h1>
+        <div class="datebox">${new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="streak-num">${streak}</div>
+        <div class="streak-label">Day streak</div>
+      </div>
+    </div>
+    <div class="punch-wrap">
+      <div class="punchrow" id="punchrow"></div>
+      <div class="punch-caption">Last 14 days</div>
+    </div>
+  </div>`);
+  const row = board.querySelector('#punchrow');
+  last14().forEach(d=>{ row.appendChild(el(`<div class="punch ${d.done?'done':''}"></div>`)); });
+  return board;
+}
+
+function renderToday(){
+  const idx = dayIndex() % CATEGORIES.length;
+  const cat = CATEGORIES[idx];
+  const key = todayKey();
+  const done = state.history[key];
+
+  const wrap = el(`<div></div>`);
+  wrap.appendChild(el(`<div class="tag">
+    <div class="tag-perf"></div>
+    <div class="tag-code">${cat.code} — TODAY'S TRAINING</div>
+    <h2>${esc(cat.name)}</h2>
+    <div class="lesson">${cat.lesson}</div>
+  </div>`));
+
+  if(done){
+    const r = el(`<div class="result">
+      <div class="eyebrow">Shift complete</div>
+      <div class="big">${done.score}/${done.total}</div>
+      <p style="color:var(--paper-dim); font-size:13px; margin-top:4px;">You've already punched in today. Come back tomorrow for the next topic, or practice more below.</p>
+    </div>`);
+    wrap.appendChild(r);
+  } else {
+    const startBtn = el(`<button class="primary" style="width:100%;">Start today's quiz (5 questions)</button>`);
+    startBtn.addEventListener('click', ()=> startQuiz(cat, cat.questions, {markDaily:true}));
+    wrap.appendChild(startBtn);
+  }
+  return wrap;
+}
+
+function renderTopics(){
+  const grid = el(`<div class="catgrid"></div>`);
+  CATEGORIES.forEach(cat=>{
+    let attempted=0, best=0;
+    Object.values(state.history).forEach(h=>{ if(h.catId===cat.id){ attempted++; best=Math.max(best,h.score); } });
+    const pct = Math.round((best/cat.questions.length)*100) || 0;
+    const card = el(`<div class="catcard">
+      <div class="code">${cat.code}</div>
+      <h3>${esc(cat.name)}</h3>
+      <div class="meta">${cat.questions.length} questions${attempted?` · best ${best}/${cat.questions.length}`:''}</div>
+      <div class="barlabel"><div class="barfill" style="width:${pct}%;"></div></div>
+    </div>`);
+    card.addEventListener('click', ()=> startQuiz(cat, cat.questions, {markDaily:false}));
+    grid.appendChild(card);
+  });
+  return grid;
+}
+
+function renderInterview(){
+  const wrap = el(`<div></div>`);
+  wrap.appendChild(el(`<div class="tag">
+    <div class="tag-perf"></div>
+    <div class="tag-code">INT-01 — INTERVIEW PREP</div>
+    <h2>Answering with STAR</h2>
+    <div class="lesson">${PREP_LESSON}</div>
+  </div>`));
+  const startBtn = el(`<button class="primary" style="width:100%; margin-bottom:20px;">Quiz: Interview technique (5 questions)</button>`);
+  startBtn.addEventListener('click', ()=> startQuiz({id:'prep', name:'Interview Prep'}, PREP_QUIZ, {markDaily:false}));
+  wrap.appendChild(startBtn);
+
+  wrap.appendChild(el(`<h2 style="margin-bottom:10px;">Question bank</h2>`));
+  PREP_BANK.forEach(p=>{
+    wrap.appendChild(el(`<div class="prepitem">
+      <div class="qn">${esc(p.q)}</div>
+      <div class="fw">${esc(p.fw)}</div>
+      <div class="tip">${esc(p.tip)}</div>
+    </div>`));
+  });
+  return wrap;
+}
+
+/* ---------- QUIZ RUNNER ---------- */
+
+function startQuiz(cat, questions, opts){
+  const pool = [...questions];
+  const picked = pool.length > 5 ? shuffle(pool).slice(0,5) : pool;
+  liveQuiz = { cat, questions:picked, i:0, score:0, answered:false, opts };
+  render();
+}
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function renderQuizRunner(){
+  const { cat, questions, i, score } = liveQuiz;
+
+  if(i >= questions.length){
+    const wrap = el(`<div>
+      <div class="result">
+        <div class="eyebrow">${esc(cat.name)} — complete</div>
+        <div class="big">${score}/${questions.length}</div>
+      </div>
+    </div>`);
+    const doneBtn = el(`<button class="primary" style="width:100%; margin-top:16px;">Back to board</button>`);
+    doneBtn.addEventListener('click', ()=>{
+      if(liveQuiz.opts.markDaily) markCompletedToday(cat.id, score, questions.length);
+      liveQuiz = null;
+      render();
+    });
+    wrap.appendChild(doneBtn);
+    return wrap;
+  }
+
+  const q = questions[i];
+  const wrap = el(`<div></div>`);
+  const back = el(`<button class="backlink">&larr; Exit quiz</button>`);
+  back.addEventListener('click', ()=>{ liveQuiz=null; render(); });
+  wrap.appendChild(back);
+
+  const box = el(`<div class="qbox">
+    <div class="qmeta">${esc(cat.name).toUpperCase()} — QUESTION ${i+1} OF ${questions.length}</div>
+    <div class="qtext">${esc(q.q)}</div>
+    <div id="opts"></div>
+  </div>`);
+  const optsDiv = box.querySelector('#opts');
+  q.options.forEach((opt, idx)=>{
+    const b = el(`<button class="opt">${esc(opt)}</button>`);
+    b.addEventListener('click', ()=> handleAnswer(idx, box, q));
+    optsDiv.appendChild(b);
+  });
+  wrap.appendChild(box);
+
+  const foot = el(`<div class="qfoot"><span class="scoreline">Score: ${score}/${i}</span></div>`);
+  wrap.appendChild(foot);
+
+  return wrap;
+}
+
+function handleAnswer(idx, box, q){
+  if(liveQuiz.answered) return;
+  liveQuiz.answered = true;
+  const opts = box.querySelectorAll('.opt');
+  opts.forEach((b,bi)=>{
+    b.disabled = true;
+    if(bi===q.correct) b.classList.add('correct');
+    else if(bi===idx) b.classList.add('wrong');
+  });
+  if(idx===q.correct) liveQuiz.score++;
+
+  box.appendChild(el(`<div class="explain">${esc(q.explain)}</div>`));
+  const nextBtn = el(`<button class="primary" style="margin-top:14px; width:100%;">${liveQuiz.i+1 < liveQuiz.questions.length ? 'Next question' : 'See results'}</button>`);
+  nextBtn.addEventListener('click', ()=>{
+    liveQuiz.i++; liveQuiz.answered = false; render();
+  });
+  box.appendChild(nextBtn);
+}
+
+/* ---------- INIT ---------- */
+loadState();
+</script>
+</body>
+</html>
